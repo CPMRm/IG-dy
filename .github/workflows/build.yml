@@ -1,0 +1,16 @@
+name: Build RMTweak.dylib
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build dylib
+        run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RMTweak-dylib
+          path: RMTweak.dylib
