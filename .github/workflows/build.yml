@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build dylib
-        run: ./build.sh
+        run: bash build.sh 
       - uses: actions/upload-artifact@v4
         with:
           name: RMTweak-dylib
