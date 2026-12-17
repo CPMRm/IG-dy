@@ -9,7 +9,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build dylib
-        run: bash build.sh 
+        run: |
+          SRC=$(find . -name RMTweak.m | head -1)
+          if [ -z "$SRC" ]; then echo "找不到 RMTweak.m，請確認原始碼檔案已上傳"; ls -R; exit 1; fi
+          cd "$(dirname "$SRC")"
+          xcrun --sdk iphoneos clang \
+            -arch arm64 -miphoneos-version-min=15.0 \
+            -dynamiclib -fobjc-arc -O2 \
+            -framework UIKit -framework Foundation -framework CoreGraphics \
+            -framework QuartzCore -framework AVFoundation \
+            -install_name @executable_path/RMTweak.dylib \
+            RMTweak.m RMHooks.m RMDownload.m \
+            -o RMTweak.dylib
+          codesign -f -s - RMTweak.dylib
+          cp RMTweak.dylib "$GITHUB_WORKSPACE/RMTweak.dylib"
       - uses: actions/upload-artifact@v4
         with:
           name: RMTweak-dylib
